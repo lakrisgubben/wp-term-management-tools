@@ -298,6 +298,20 @@ class Handlers extends Base {
 		clean_term_cache( $term_ids_to_move, $taxonomy_from );
 		clean_term_cache( $term_ids_to_move, $taxonomy_to );
 
+		// Clean object term relationship cache.
+		$taxonomy_from_object = get_taxonomy( $taxonomy_from );
+		if ( $taxonomy_from_object ) {
+			$object_ids = (array) $wpdb->get_col(
+				$wpdb->prepare(
+					"SELECT DISTINCT(object_id) FROM $wpdb->term_relationships WHERE term_taxonomy_id IN (%s)",
+					$term_ids_to_move__csv
+				)
+			);
+			foreach ( $taxonomy_from_object->object_type as $object_type ) {
+				clean_object_term_cache( $object_ids, $object_type );
+			}
+		}
+
 		/**
 		 * Action that runs after the selected terms have had their taxonomy changed.
 		 *
